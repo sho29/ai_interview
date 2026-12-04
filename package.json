@@ -1,0 +1,20 @@
+{
+  "name": "cf-ai-interview-coach",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI mock-interview coach built on Cloudflare Workers AI, Durable Objects and Workflows",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:mock": "wrangler dev --env mock",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "cf-typegen": "wrangler types --strict-vars=false"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  }
+}

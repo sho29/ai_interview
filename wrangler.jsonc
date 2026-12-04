@@ -1,0 +1,53 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cf-ai-interview-coach",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+
+  // Chat UI: static files in ./public are served by Workers Static Assets.
+  // Everything under /api/* goes to the Worker first.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // LLM: Llama 3.3 70B on Workers AI.
+  "ai": { "binding": "AI" },
+
+  // Memory/state: one SQLite-backed Durable Object per user.
+  "durable_objects": {
+    "bindings": [{ "name": "COACH", "class_name": "CoachAgent" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CoachAgent"] }],
+
+  // Coordination: a multi-step, retryable Workflow grades each finished interview.
+  "workflows": [
+    {
+      "name": "interview-feedback",
+      "binding": "FEEDBACK_WORKFLOW",
+      "class_name": "FeedbackWorkflow"
+    }
+  ],
+
+  "vars": { "MOCK_AI": "false" },
+
+  // `npm run dev:mock`: canned LLM replies and no remote Workers AI session, so the UI,
+  // Durable Object and Workflow can be tried without a Cloudflare account.
+  "env": {
+    "mock": {
+      "vars": { "MOCK_AI": "true" },
+      "durable_objects": {
+        "bindings": [{ "name": "COACH", "class_name": "CoachAgent" }]
+      },
+      "workflows": [
+        {
+          "name": "interview-feedback-mock",
+          "binding": "FEEDBACK_WORKFLOW",
+          "class_name": "FeedbackWorkflow"
+        }
+      ]
+    }
+  }
+}
