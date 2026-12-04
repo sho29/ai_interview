@@ -1,4 +1,4 @@
-# cf_ai_interview_coach
+# ai_interview_coach
 
 **A voice-first mock-interview coach, designed for blind and low-vision job seekers**, and for anyone who wants to practice interviews out loud. It runs entirely on Cloudflare.
 
