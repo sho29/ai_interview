@@ -6,8 +6,6 @@ Coach (Llama 3.3 on Workers AI) reads each question aloud. You answer by speakin
 
 **Design test: can you finish an interview and hear your feedback with your monitor turned off?** Every step works by keyboard and voice, and everything Coach shows, it also says.
 
-> **Live demo:** _add your `*.workers.dev` URL here after `npm run deploy`_
-
 ## How it meets the assignment
 
 | Requirement | Implementation |
