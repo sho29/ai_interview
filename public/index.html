@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Interview Coach: voice-first interview practice</title>
+    <meta name="description" content="Voice-first mock interviews that work with your eyes closed, with an AI coach that remembers what you need to practice." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f6821f'/><path d='M16 6a4 4 0 0 0-4 4v6a4 4 0 0 0 8 0v-6a4 4 0 0 0-4-4zm-7 10h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V26h-2v-3.1A7 7 0 0 1 9 16z' fill='white'/></svg>" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <!-- Screen-reader announcements (used when Voice output = "My screen reader"). -->
+    <div id="sr-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <div id="sr-assertive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z" fill="currentColor" /></svg>
+        </span>
+        <div>
+          <h1>Interview Coach</h1>
+          <p class="tagline">Voice-first interview practice that works with your eyes closed</p>
+        </div>
+      </div>
+      <div class="conn" id="conn" data-state="connecting">
+        <span class="dot" aria-hidden="true"></span><span class="label">Connecting…</span>
+      </div>
+    </header>
+
+    <button id="voice-gate" class="gate" type="button" autofocus>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" fill="currentColor"/></svg>
+      <span><strong>Press any key to turn on voice guidance.</strong> Coach will talk you through everything. Press H any time for help.</span>
+    </button>
+
+    <main class="layout">
+      <aside class="sidebar" aria-label="Setup and settings">
+        <section class="card" aria-labelledby="setup-h">
+          <h2 id="setup-h">New interview</h2>
+          <form id="setup-form" autocomplete="off">
+            <label class="field">
+              <span>Target role</span>
+              <input name="role" maxlength="80" value="Software Engineer" required />
+            </label>
+            <div class="row">
+              <label class="field">
+                <span>Level</span>
+                <select name="level">
+                  <option value="intern">Intern</option>
+                  <option value="junior">Junior</option>
+                  <option value="mid" selected>Mid-level</option>
+                  <option value="senior">Senior</option>
+                  <option value="staff">Staff</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Type</span>
+                <select name="kind">
+                  <option value="mixed" selected>Mixed</option>
+                  <option value="behavioral">Behavioral</option>
+                  <option value="technical">Technical</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">
+              <span>Questions <output id="q-out">5</output></span>
+              <input type="range" name="questions" min="3" max="8" value="5" />
+            </label>
+            <details class="jd">
+              <summary>Paste a job description (optional)</summary>
+              <textarea name="jobDescription" rows="5" maxlength="4000" placeholder="Coach will tailor questions to it."></textarea>
+            </details>
+            <button type="submit" class="btn primary" id="start-btn">Start interview <kbd>Enter</kbd></button>
+            <p class="hint">Hands-free: <kbd>V</kbd> say a role · <kbd>L</kbd> level · <kbd>T</kbd> type · <kbd>3</kbd>–<kbd>8</kbd> questions</p>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="voice-h">
+          <h2 id="voice-h">Voice &amp; accessibility</h2>
+          <label class="field">
+            <span>Voice output</span>
+            <select id="pref-output">
+              <option value="voice">Built-in voice</option>
+              <option value="screenreader">My screen reader (VoiceOver, NVDA, JAWS)</option>
+              <option value="off">Off (visual only)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Speaking speed <output id="rate-out">1.0×</output></span>
+            <input type="range" id="pref-rate" min="0.5" max="2.5" step="0.1" value="1" />
+          </label>
+          <label class="field">
+            <span>Voice</span>
+            <select id="pref-voice"><option value="">System default</option></select>
+          </label>
+          <label class="check"><input type="checkbox" id="pref-confirm" checked /> Read my answer back before sending</label>
+          <label class="check"><input type="checkbox" id="pref-sounds" checked /> Sound cues</label>
+          <button class="btn ghost small" id="test-voice" type="button">Test voice</button>
+          <details class="shortcuts">
+            <summary>Keyboard shortcuts</summary>
+            <dl>
+              <dt><kbd>Space</kbd></dt><dd>Start / stop recording your answer</dd>
+              <dt><kbd>Enter</kbd></dt><dd>Send answer · start interview</dd>
+              <dt><kbd>R</kbd></dt><dd>Record the answer again</dd>
+              <dt><kbd>Q</kbd></dt><dd>Repeat the question</dd>
+              <dt><kbd>S</kbd> / <kbd>Esc</kbd></dt><dd>Stop talking</dd>
+              <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Slower / faster (or <kbd>-</kbd> <kbd>=</kbd>)</dd>
+              <dt><kbd>E</kbd> <kbd>E</kbd></dt><dd>End interview and get feedback</dd>
+              <dt><kbd>F</kbd></dt><dd>Hear your feedback</dd>
+              <dt><kbd>N</kbd> / <kbd>P</kbd></dt><dd>Next / previous feedback section</dd>
+              <dt><kbd>H</kbd></dt><dd>Help for where you are</dd>
+            </dl>
+            <p class="hint">Or say: “repeat the question”, “slower”, “faster”, “skip”, “end the interview”.</p>
+          </details>
+        </section>
+
+        <section class="card" aria-labelledby="memory-h">
+          <h2 id="memory-h">What Coach remembers</h2>
+          <div class="stats">
+            <div><strong id="stat-count">0</strong><span>graded interviews</span></div>
+            <div><strong id="stat-avg">–</strong><span>average score</span></div>
+          </div>
+          <p class="muted small" id="focus-empty">Finish an interview and Coach will remember what to work on next time.</p>
+          <div class="chips" id="focus-chips"></div>
+          <p class="muted small">Also remembered: your voice settings and last interview setup.</p>
+          <button class="btn ghost small" id="forget-btn" type="button">Clear my data</button>
+        </section>
+
+        <section class="card" aria-labelledby="history-h">
+          <h2 id="history-h">History</h2>
+          <ul class="history" id="history"></ul>
+          <p class="muted small" id="history-empty">No interviews yet.</p>
+        </section>
+      </aside>
+
+      <section class="chat" aria-labelledby="chat-title">
+        <div class="chat-head">
+          <div>
+            <h2 id="chat-title">Ready when you are</h2>
+            <p class="muted small" id="chat-sub">Choose a role and start a mock interview.</p>
+          </div>
+          <div class="chat-actions">
+            <button class="btn ghost small" id="back-btn" type="button" hidden>Back to current</button>
+            <button class="btn ghost small" id="retry-btn" type="button" hidden>Retry</button>
+            <button class="btn small" id="end-btn" type="button" hidden>End &amp; get feedback</button>
+          </div>
+        </div>
+        <div class="progress" id="progress" hidden><div class="progress-bar" id="progress-bar"></div></div>
+
+        <div class="messages" id="messages" role="log" aria-live="off" aria-label="Interview transcript">
+          <div class="empty" id="empty">
+            <h3>Practice interviews out loud, with your eyes closed</h3>
+            <ol>
+              <li><strong>Press any key</strong> to turn on voice guidance, then <kbd>Enter</kbd> to start.</li>
+              <li><strong>Coach reads each question aloud.</strong> Press <kbd>Space</kbd>, answer out loud, press <kbd>Space</kbd> again.</li>
+              <li><strong>Coach reads your answer back</strong> so you know it heard you right. <kbd>Enter</kbd> sends it.</li>
+              <li><strong>Hear a spoken feedback report</strong>, section by section, with a stronger answer you could give.</li>
+              <li><strong>Come back.</strong> Coach remembers your weak spots, voice settings and last setup.</li>
+            </ol>
+            <p class="muted small">Works with VoiceOver, NVDA and JAWS too: choose “My screen reader” under Voice &amp; accessibility.</p>
+          </div>
+        </div>
+
+        <div class="composer">
+          <div class="voice-row">
+            <button id="talk-btn" class="talk" type="button" disabled>
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z" fill="currentColor"/></svg>
+              <span id="talk-label">Answer by voice</span> <kbd>Space</kbd>
+            </button>
+            <button id="redo-btn" class="btn ghost small" type="button" hidden>Record again <kbd>R</kbd></button>
+            <button id="repeat-btn" class="btn ghost small" type="button" disabled>Repeat question <kbd>Q</kbd></button>
+            <span id="voice-status" class="voice-status"></span>
+          </div>
+          <form class="type-row" id="composer">
+            <label class="sr-only" for="input">Your answer</label>
+            <textarea id="input" rows="1" maxlength="4000" placeholder="Start an interview to begin" disabled></textarea>
+            <button type="submit" class="icon-btn send" id="send-btn" disabled aria-label="Send answer">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z" fill="currentColor"/></svg>
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" hidden></div>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
